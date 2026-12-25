@@ -1,62 +1,94 @@
 # NLS Client
 
-macOS용 **비공식** Roblox 실행기입니다. 모드, 스카이박스, FastFlags, Roblox 설정을 한곳에서 관리합니다.
-[Fishstrap](https://github.com/fishstrap/fishstrap)과 Bloxstrap을 바탕으로 SwiftUI로 새로 만들었으며, 두 팀과 Roblox와는 관련이 없습니다.
+**English** | [한국어](README.ko.md)
+
+Turn any photo into your Roblox sky, on a Mac. NLS Client is an **unofficial** native macOS launcher for Roblox that also
+manages mods, FastFlags and Roblox settings in one place.
+
+It is a SwiftUI rewrite based on [Fishstrap](https://github.com/fishstrap/fishstrap) and Bloxstrap, and is not affiliated with
+either team or with Roblox.
 
 > [!WARNING]
-> 베타입니다. Roblox 앱 안의 파일을 바꾸는 프로그램이며, 사용에 따른 책임은 본인에게 있습니다.
+> This is a beta. It changes files inside the Roblox app, and you use it at your own risk.
 
-*An unofficial native macOS launcher for Roblox, based on Fishstrap. The app is currently in Korean only.*
+> [!NOTE]
+> **The app itself is in Korean only for now.** The buttons you need are translated [below](#korean-labels).
 
-## 설치
+## Install
 
-1. [최신 버전](https://github.com/growing7696-cmyk/nls-client/releases/latest)에서 `NLS-Client.zip`을 받아 압축을 풉니다. (macOS 13 이상)
-2. `NLS Client.app`을 응용 프로그램 폴더로 옮깁니다.
-3. 처음 열면 Apple 공증이 없는 앱이라 macOS가 막습니다. 시스템 설정 > 개인정보 보호 및 보안에서 **그래도 열기**를 누르세요.
+1. Download `NLS-Client.zip` from the [latest release](https://github.com/growing7696-cmyk/nls-client/releases/latest) and unzip it. Requires macOS 13 or later, on Apple silicon or Intel.
+2. Move `NLS Client.app` to your Applications folder.
+3. macOS blocks the first launch because the app is not notarized by Apple. Go to System Settings > Privacy & Security and click **Open Anyway**.
 
-모드 적용이 막히면 같은 화면의 앱 관리에서 이 앱을 허용하세요. 자동 업데이트는 없습니다.
+If mods can't be applied, allow NLS Client under App Management on the same settings page. There are no automatic updates.
+The Intel version has passed the built-in self-test but has not been tried on a real Intel Mac.
 
-공증 없는 앱을 열기 꺼려지면 직접 빌드하세요.
+Prefer not to open an app that isn't notarized? Build it yourself:
 
 ```bash
-xcode-select --install   # 명령줄 도구가 없을 때만
+xcode-select --install   # only if you don't have the command line tools
 git clone https://github.com/growing7696-cmyk/nls-client
 cd nls-client
 ./build.sh
 open dist
 ```
 
-## 기능
+## Make a sky from a photo
 
-- **모드:** 예전 커서, 효과음, 아바타 배경, 사용자 글꼴, 직접 넣은 파일. 원본은 백업하고, 끄면 되돌립니다.
-- **FastFlags:** 편집기, JSON 가져오기, 프리셋. Roblox가 허용한 플래그만 실제로 적용됩니다.
-- **Roblox 설정:** 최대 프레임, 그래픽 품질, 마우스 감도 등
-- **서버:** 최근 서버, 다시 참가, 초대 링크, 서버 위치(기본 꺼짐, 서버 IP를 rovalra.com으로 보냅니다)
-- **기타:** 로그와 캐시 정리, 웹사이트 플레이 버튼 연결(기본 꺼짐)
+1. Open **모드** (Mods) in the sidebar.
+2. Under **스카이박스** (Skybox), click **사진 선택…** (Choose photo) or drop a photo there.
+3. Go to **실행** (Launch) and click **모드 적용 후 Roblox 실행** (Apply mods and launch Roblox).
 
-Discord 상태 표시, 채널 변경, Roblox Studio, 지역별 서버 찾기, 실행 화면 테마, 이모지 모드는 없습니다.
+Your photo appears on all four sides and overhead, and its edges blend into the rest of the sky. Your previous sky files go to
+the Trash. **하늘 제거** (Remove sky) brings back the default sky the next time you launch Roblox from NLS Client.
 
-## 스카이박스
+This feature is new, and how it looks inside a real game has not been checked yet. Games that use their own sky won't show it.
 
-**사진으로 만들기:** 모드 화면에서 사진을 고르거나 끌어다 놓으면 하늘이 됩니다. 이전 하늘은 휴지통으로 갑니다.
-새 기능이라 실제 게임 안에서 보이는 모습은 아직 확인하지 못했습니다.
+## Features
 
-**직접 넣기:** 모드 폴더의 `PlatformContent/pc/textures/sky`에 `sky512_ft`, `bk`, `lf`, `rt`, `up`, `dn` `.tex` 파일(DDS)을 넣으세요.
-가상본이 아니라 **복사**해야 합니다. 자체 하늘을 쓰는 게임에서는 보이지 않습니다.
+- **Mods:** skyboxes, old cursors, sounds and avatar background, custom fonts, and your own files. Originals are backed up and restored when you turn a mod off.
+- **FastFlags:** editor, JSON import and presets. Only flags that Roblox allows take effect.
+- **Roblox settings:** frame rate limit, graphics quality, mouse sensitivity and more.
+- **Servers:** recent servers, rejoin, invite links, and server location (off by default, sends the server's IP to rovalra.com).
+- **Other:** log and cache cleanup, and handling the website's Play button (off by default).
 
-"RIVALS 하늘에도 적용"은 기본으로 꺼져 있습니다. Roblox의 에셋 캐시를 수정하는 기능이라 **계정이 제재될 수 있고**,
-Roblox나 게임이 업데이트되면 언제든 안 될 수 있습니다. RIVALS에 한 번 접속해 하늘을 받은 뒤부터 적용됩니다.
+Discord status, channel switching, Roblox Studio, a server region finder, launch screen themes and emoji mods are not included.
 
-## 데이터 폴더
+## Korean labels
 
-`~/Library/Application Support/Fishstrap`을 씁니다. Fishstrap in Mac과 일부러 같은 폴더를 쓰므로 모드와 FastFlags가 이어집니다.
-폴더가 다르면 이미 바뀐 Roblox 파일을 원본으로 잘못 백업할 수 있습니다.
+| In the app | Meaning |
+|---|---|
+| 실행 | Launch |
+| 모드 | Mods |
+| Roblox 설정 | Roblox settings |
+| 정리 | Cleanup |
+| 모드 적용 후 Roblox 실행 | Apply mods and launch Roblox |
+| 다시 시작 | Restart (closes your current game) |
+| 사진 선택… | Choose photo |
+| 하늘 제거 | Remove sky |
+| 사용자 글꼴 | Custom font |
+| 모드 폴더 / 열기 | Mods folder / Open |
+| RIVALS 하늘에도 적용 | Also apply the sky to RIVALS |
+| 취소 | Cancel |
 
-## 되돌리기
+## Using your own sky files
 
-모드와 FastFlags를 모두 끄고 이 앱으로 Roblox를 한 번 실행하면 원본으로 돌아갑니다. 그다음 앱과
-`~/Library/Application Support/Fishstrap` 폴더를 지우세요. Roblox를 다시 설치해도 됩니다.
+Copy `sky512_ft`, `bk`, `lf`, `rt`, `up` and `dn` `.tex` files (DDS) into `PlatformContent/pc/textures/sky` in the mods folder.
+Copy the files themselves, not aliases.
 
-## 라이선스
+"Also apply the sky to RIVALS" is off by default. It edits Roblox's asset cache, so it **could get your account banned**, and any
+Roblox or game update can break it. It only works after you have joined RIVALS once, so that its sky is downloaded.
 
-MIT. 모드 파일과 여러 동작 규칙은 [Fishstrap](licenses/LICENSE.Fishstrap)과 [Bloxstrap](licenses/LICENSE.Bloxstrap)에서 가져왔습니다.
+## Data folder
+
+NLS Client uses `~/Library/Application Support/Fishstrap`. It shares this folder with its sister app, Fishstrap in Mac, on purpose:
+with separate folders, already modded Roblox files could be backed up as originals.
+
+## Uninstall
+
+Turn off all mods and FastFlags and launch Roblox once from NLS Client to restore the original files. Then delete the app and
+`~/Library/Application Support/Fishstrap`. Reinstalling Roblox also works.
+
+## License
+
+MIT. The bundled mod files and many of the rules come from [Fishstrap](licenses/LICENSE.Fishstrap) and [Bloxstrap](licenses/LICENSE.Bloxstrap).
