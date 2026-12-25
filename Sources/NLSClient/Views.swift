@@ -154,6 +154,7 @@ private struct HomeView: View {
 
 private struct ModsView: View {
     @EnvironmentObject private var model: AppModel
+    @ViewState private var makingSky = false
     private static let cursors = ["2006", "2013"]
 
     var body: some View {
@@ -176,13 +177,58 @@ private struct ModsView: View {
                     }
                 }
             }
-            Panel(title: "스카이박스와 직접 넣은 파일", note: "content, ExtraContent, PlatformContent 폴더를 넣으면 같은 위치의 Roblox 파일을 바꿉니다.") {
+            Panel(title: "스카이박스", note: "자체 하늘을 쓰는 게임에서는 보이지 않습니다. 이전 하늘은 휴지통으로 옮깁니다.") {
+                Row(title: "사진으로 하늘 만들기", detail: "사진을 고르거나 여기로 끌어다 놓으세요. 사방과 머리 위에 사진이 나옵니다.") {
+                    HStack {
+                        if !skyFiles.isEmpty { Button("하늘 제거") { model.attempt("하늘을 제거하지 못했습니다") { try trashSky() } } }
+                        Button(makingSky ? "만드는 중…" : "사진 선택…", action: choosePhoto)
+                    }
+                    .disabled(makingSky)
+                }
+                .contentShape(Rectangle())
+                .dropDestination(for: URL.self) { urls, _ in
+                    guard !makingSky, let photo = urls.first, photo.isFileURL else { return false }
+                    makeSky(from: photo)
+                    return true
+                }
+            }
+            Panel(title: "직접 넣은 파일", note: "content, ExtraContent, PlatformContent 폴더를 넣으면 같은 위치의 Roblox 파일을 바꿉니다.") {
                 Row(title: "모드 폴더") { Button("열기") { NSWorkspace.shared.open(model.modsFolder) } }
                 Row(title: "RIVALS 하늘에도 적용", detail: "모드 폴더의 sky512 파일을 RIVALS에도 씁니다. 계정 제재 위험이 있습니다.") {
                     Toggle("RIVALS 하늘에도 적용", isOn: Binding(get: { model.replacesRivalsSky }, set: { on in
                         model.replacesRivalsSky = on && model.confirm("RIVALS 하늘도 바꿀까요?", "Roblox의 에셋 캐시를 수정합니다. Roblox가 지원하지 않는 방법이라 계정이 제재될 수 있습니다.", button: "켜기")
                     }))
                 }
+            }
+        }
+    }
+
+    private var skyFiles: [URL] {
+        SkyMaker.faces.map { model.modsFolder.appending(path: "\(SkyMaker.folder)/sky512_\($0).tex") }
+            .filter { FileManager.default.fileExists(atPath: $0.path) }
+    }
+
+    private func trashSky() throws {
+        for file in skyFiles { try FileManager.default.trashItem(at: file, resultingItemURL: nil) }
+    }
+
+    private func choosePhoto() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.image]
+        if panel.runModal() == .OK, let url = panel.url { makeSky(from: url) }
+    }
+
+    private func makeSky(from photo: URL) {
+        makingSky = true
+        Task {
+            let textures = await Task.detached { SkyMaker.textures(from: photo) }.value
+            makingSky = false
+            guard let textures else { return model.alert("사진을 열 수 없습니다", "PNG, JPG, HEIC 같은 사진 파일을 선택하세요.") }
+            model.attempt("하늘을 만들지 못했습니다") {
+                let folder = model.modsFolder.appending(path: SkyMaker.folder)
+                try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+                try trashSky()
+                for (name, data) in textures { try data.write(to: folder.appending(path: name), options: .atomic) }
             }
         }
     }

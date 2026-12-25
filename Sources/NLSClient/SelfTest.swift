@@ -1,4 +1,5 @@
 import Foundation
+import ImageIO
 
 /// `swift run NLSClient --self-test`: works on temporary files only. XCTest needs a full Xcode install, this doesn't.
 func selfTest() throws {
@@ -69,6 +70,28 @@ func selfTest() throws {
     try mods.apply()
     let restored = try Data(contentsOf: cached)
     precondition(restored == entry)
+
+    // a photo becomes six skies that share their colours where they meet, and a detailed one still fits RIVALS' cache
+    let noise = CGContext(data: nil, width: 600, height: 300, bitsPerComponent: 8, bytesPerRow: 2400, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                          bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+    let bytes = noise.data!.assumingMemoryBound(to: UInt8.self)
+    for i in 0..<720_000 { bytes[i] = UInt8.random(in: 0...255) }
+    let photo = temp.appending(path: "photo.png"), destination = CGImageDestinationCreateWithURL(photo as CFURL, "public.png" as CFString, 1, nil)!
+    CGImageDestinationAddImage(destination, noise.makeImage()!, nil)
+    precondition(CGImageDestinationFinalize(destination))
+    let skies = SkyMaker.textures(from: photo)!
+    precondition(skies.count == 6 && skies.values.allSatisfy { $0.count == 699_192 })
+    let front = skies["sky512_ft.tex"]!, lastBlock = 128 + (256 * 256 - 1) * 8
+    precondition(front[128..<136] == skies["sky512_up.tex"]![128..<136] && front[lastBlock..<lastBlock + 8] == skies["sky512_dn.tex"]![128..<136])
+    for row in 0..<256 { // left and right edges
+        let left = 128 + row * 256 * 8, right = left + 255 * 8
+        precondition(front[left..<left + 8] == front[right..<right + 8])
+    }
+    precondition(SkyMaker.textures(from: temp.appending(path: "cache/a5/a564ec8aeef3614e788d02f0090089d8")) == nil)
+    let oldBody = [UInt8](repeating: 7, count: 700_000)
+    let bigEntry = Data("RBXH".utf8) + Data(count: 21) + withUnsafeBytes(of: UInt32(oldBody.count).littleEndian) { Data($0) }
+        + withUnsafeBytes(of: ModManager.xxh32(oldBody).littleEndian) { Data($0) } + Data(count: 4) + Data(oldBody)
+    precondition(ModManager.cacheEntry(bigEntry, image: skies["sky512_ft.tex"]!)?.count == bigEntry.count)
 
     // flags
     let parsed = try FastFlags.parse(Data(#"{"a":true,"b":5,"c":"x"}"#.utf8))
