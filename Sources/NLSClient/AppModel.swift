@@ -38,9 +38,9 @@ final class AppModel: ObservableObject {
         }
     }
 
-    nonisolated static func robloxProcesses() -> [NSRunningApplication] {
+    nonisolated static func robloxProcesses(suffix: String = "") -> [NSRunningApplication] {
         guard let app = Paths.robloxApp, let id = Bundle(url: app)?.bundleIdentifier else { return [] }
-        return NSRunningApplication.runningApplications(withBundleIdentifier: id)
+        return NSRunningApplication.runningApplications(withBundleIdentifier: id + suffix)
     }
 
     // MARK: Launching
@@ -62,6 +62,8 @@ final class AppModel: ObservableObject {
                 let hint = error is AliasError ? "" : "\n\n시스템 설정 > 개인정보 보호 및 보안 > 앱 관리에서 NLS Client를 허용했는지 확인하세요."
                 guard confirm("모드를 적용하지 못했습니다", error.localizedDescription + hint, button: "그대로 실행") else { return }
             }
+        } else if url == nil {
+            return alert("모드를 적용하지 못했습니다", "Roblox가 다시 켜졌습니다. Roblox를 완전히 종료한 뒤 다시 시도하세요.")
         }
         do {
             let configuration = NSWorkspace.OpenConfiguration()
@@ -77,6 +79,12 @@ final class AppModel: ObservableObject {
 
     @discardableResult
     func quitRoblox() async -> Bool {
+        // Roblox's menu bar helper starts Roblox again as soon as it quits, so it has to go first
+        let helpers = Self.robloxProcesses(suffix: ".MenuBar")
+        helpers.forEach { $0.terminate() }
+        for _ in 0..<10 where helpers.contains(where: { !$0.isTerminated }) { try? await Task.sleep(for: .milliseconds(200)) }
+        helpers.filter { !$0.isTerminated }.forEach { $0.forceTerminate() }
+
         Self.robloxProcesses().forEach { $0.terminate() }
         for _ in 0..<50 {
             if Self.robloxProcesses().isEmpty { return true }
